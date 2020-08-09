@@ -196,16 +196,16 @@ public class AISParser implements IEventListener {
 - in testing
 
 ## References
-* AIS Libraries
-> [GPSD](https://gpsd.gitlab.io/gpsd/)
-> [AISMessages](https://github.com/tbsalling/aismessages)
-> [DMA AisLib](https://github.com/dma-ais/AisLib)
-> [LibAIS](https://github.com/schwehr/libais)
-* Documents
-> [e-Navigation Netherlands - Application Specific Messages](http://www.e-navigation.nl/asm)
-> [NOAA/BOEM AIS Data Handler](https://coast.noaa.gov/data/marinecadastre/ais/AISDataHandlerTutorial_Jan2013.pdf)
-> [GPS Data Format Introduction](https://www.academia.edu/37808562/GPS_Data_formats_An_Introduction_NMEA_format)
-> [NMEA Reference Manual](https://www.sparkfun.com/datasheets/GPS/NMEA%20Reference%20Manual-Rev2.1-Dec07.pdf)
-> [NMEA Revealed](https://gpsd.gitlab.io/gpsd/NMEA.html)
-> [Encoding AIS Binary Messages in XML Format](http://ccom.unh.edu/sites/default/files/publications/Schwehr_07_IHR_Encoding_AIS_Binary_Messages_in_XML.pdf)
-> [R-REC-M.1371-5/201402](https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1371-5-201402-I!!PDF-E.pdf)
+### AIS Libraries
+* [GPSD](https://gpsd.gitlab.io/gpsd/)
+* [AISMessages](https://github.com/tbsalling/aismessages)
+* [DMA AisLib](https://github.com/dma-ais/AisLib)
+* [LibAIS](https://github.com/schwehr/libais)
+### Documents
+* [e-Navigation Netherlands - Application Specific Messages](http://www.e-navigation.nl/asm)
+* [NOAA/BOEM AIS Data Handler](https://coast.noaa.gov/data/marinecadastre/ais/AISDataHandlerTutorial_Jan2013.pdf)
+* [GPS Data Format Introduction](https://www.academia.edu/37808562/GPS_Data_formats_An_Introduction_NMEA_format)
+* [NMEA Reference Manual](https://www.sparkfun.com/datasheets/GPS/NMEA%20Reference%20Manual-Rev2.1-Dec07.pdf)
+* [NMEA Revealed](https://gpsd.gitlab.io/gpsd/NMEA.html)
+* [Encoding AIS Binary Messages in XML Format](http://ccom.unh.edu/sites/default/files/publications/Schwehr_07_IHR_Encoding_AIS_Binary_Messages_in_XML.pdf)
+* [R-REC-M.1371-5/201402](https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1371-5-201402-I!!PDF-E.pdf)
