@@ -1,7 +1,7 @@
 # AISParser
 ### AIS Message Parser 1.0.0
 
-Why another parser? Reviewed a lot of outstanding parsers and learned a lot; only hang-up was either with conversion or parsing or older/incomplete message implementation.  Not all of them had all message implemented and critically there tag-block parsing and TSA/VSI message linking to VDO/VDM was missing.  Lots of good code is out there; full reference review is at the bottom of the page.
+Why another parser? Reviewed a lot of outstanding parsers and learned a lot; only hang-up was either with conversion or parsing or older/incomplete message implementation.  Not all of them had all message implemented, tag-block parsing, with NMEA 0183 TSA/VSI message linking to VDO/VDM was missing.  Lots of good code is out there; full reference review is at the bottom of the page.
 
 The focus is on simple maintenance and updates of the core parser.
 
@@ -17,15 +17,15 @@ The focus is on simple maintenance and updates of the core parser.
 - [x] Support linking NMEA 0183 TSA/VSI sentence with VDO/VDM messages.
 - [x] Support easy maintenance for updates when message specs are changed.
 - [x] Provide event based notifications for Complete, Error, or Update (ie: TSA/VSI).
-- [x] Support high-throughput; approx 500k messages or more per min or higher.
 - [x] Support all ITU-R M.1371-5 Messages (1..27)
-- [ ] Support all GNSS data reporting formats for Type 17 as per Recommendation ITU-R M.823 (in work)
-- [ ] Support all NMEA 0813 sentences (in work)
+- [ ] Support all GNSS data reporting formats for Type 17 as per Recommendation ITU-R M.823 (partial; in work)
+- [ ] Support all NMEA 0813 sentences (partial; in work)
 - [x] Support command line interface for file processing.
 - [x] Support network interface for multiple base station interface (in testing).
 - [x] Support connection recovery, logging, and auto-rotation for base station interface (in testing).
 - [x] Support live tracking for base station interface (in testing).
-- [ ] Support all sub-type for Type 6 & Type 8 messages (some completed; in work).
+- [ ] Support all sub-type for Type 6 & Type 8 messages (partial; in work).
+- [ ] Support encoding (planned).
 
 ## Dependencies
 
@@ -195,4 +195,17 @@ public class AISParser implements IEventListener {
 ## Building live tracker for a base station
 - in testing
 
-## References of good AIS libraries
+## References
+* AIS Libraries
+> [GPSD](https://gpsd.gitlab.io/gpsd/)
+> [AISMessages](https://github.com/tbsalling/aismessages)
+> [DMA AisLib](https://github.com/dma-ais/AisLib)
+> [LibAIS](https://github.com/schwehr/libais)
+* Documents
+> [e-Navigation Netherlands - Application Specific Messages](http://www.e-navigation.nl/asm)
+> [NOAA/BOEM AIS Data Handler](https://coast.noaa.gov/data/marinecadastre/ais/AISDataHandlerTutorial_Jan2013.pdf)
+> [GPS Data Format Introduction](https://www.academia.edu/37808562/GPS_Data_formats_An_Introduction_NMEA_format)
+> [NMEA Reference Manual](https://www.sparkfun.com/datasheets/GPS/NMEA%20Reference%20Manual-Rev2.1-Dec07.pdf)
+> [NMEA Revealed](https://gpsd.gitlab.io/gpsd/NMEA.html)
+> [Encoding AIS Binary Messages in XML Format](http://ccom.unh.edu/sites/default/files/publications/Schwehr_07_IHR_Encoding_AIS_Binary_Messages_in_XML.pdf)
+> [R-REC-M.1371-5/201402](https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1371-5-201402-I!!PDF-E.pdf)
