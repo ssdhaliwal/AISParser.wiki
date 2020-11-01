@@ -38,7 +38,7 @@ The focus is on simple maintenance and updates of the core parser.
 - Running parser "java -jar AISParser.jar"
 - Running local sender for socket testing "java -cp ./AISParser.jar elsu.parser.test.sender.SenderServer"
 
-`
+```
 package elsu.parser;
 
 import java.util.*;
@@ -156,7 +156,7 @@ public class AISParser implements IAISEventListener {
 	ConnectorBase connector = null;
 	private ArrayList<ConnectorBase> connectors = new ArrayList<>();
 }
-`
+```
 
 ## Using the parser with base station connection in a websocket server
 - in testing
