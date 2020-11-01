@@ -158,11 +158,11 @@ public class AISParser implements IAISEventListener {
 }
 ```
 
-## Using the parser with base station connection in a websocket server
-- in testing
+## Using the parser with base station connection
+- Use Socket Connector (see app.config realtime service)
 
 ## Building live tracker for a base station
-- in testing
+- See AISStreams
 
 ## References
 ### AIS Libraries
