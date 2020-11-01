@@ -34,9 +34,57 @@ The focus is on simple maintenance and updates of the core parser.
 
 ## Using the parser to parse file
 - Moved processing to connectors - File and Socket
-- Using Config vice command line arguments
+- Updated to use app.config vice command line arguments
 - Running parser "java -jar AISParser.jar"
 - Running local sender for socket testing "java -cp ./AISParser.jar elsu.parser.test.sender.SenderServer"
+
+### Example config services configuration
+- process.threads is used to configure parse threads; if there is backlog or slow performance increasing it may help - not the thread count should not exceed system processing limitations.
+- sender.xxx params are used by threaded sender to simulate base station sending messages
+- activeList - comma separated list of active connectors
+- file service is used by File Connector to read and parse the file
+- net service is used by Socket Connector to connect to host/port and parse recieved data
+
+```
+<application>
+...
+	<services>
+		<key name="processing.threads">20</key>
+		<!--  all/6, debug/5, info/4, warn/3, error/2, fatal/1, none/0 -->
+		<key name="processing.debug">none</key>
+		<key name="sender.port">31414</key>
+		<key name="sender.file">E:\development\opt\nbspace-mars\AISParser\references\test\003669771_20200825.log</key>
+		<key name="sender.interval">2</key>
+		<activeList>localfile</activeList>
+		<service name="localfile">
+			<attributes>
+				<key name="type">file</key>
+				<key name="filename">E:\development\opt\nbspace-mars\AISParser\references\test\003669771_20200825.log</key>
+				<key name="interval">2</key>
+				<key name="loop">false</key>
+			</attributes>
+		</service>
+		<service name="realtime">
+			<attributes>
+				<key name="type">net</key>
+				<key name="site.host">localhost</key>
+				<key name="site.port">31414</key>
+				<key name="monitor.noDataTimeout">2500</key>
+				<key name="monitor.idleTimeout">5000</key>
+				<key name="localStore.mask">%s_%s_%s.txt</key>
+				<key name="localStore.directory">services/data/</key>
+				<key name="log.rollover.frequency">5</key>
+				<key name="log.rollover.periodicity">MINUTE</key>
+				<key name="site.name">NAIS</key>
+				<key name="site.id">1004</key>
+			</attributes>
+		</service>
+	</services>
+...
+</application>
+```
+
+### Example parser
 
 ```
 package elsu.parser;
