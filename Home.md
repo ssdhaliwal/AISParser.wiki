@@ -1,5 +1,5 @@
 # AISParser
-### AIS Message Parser 1.0.0
+### AIS Message Parser (updated for develop release)
 
 Why another parser? Reviewed a lot of outstanding parsers and learned a lot; only hang-up was either with conversion or parsing or older/incomplete message implementation.  Not all of them had all message implemented, tag-block parsing, with NMEA 0183 TSA/VSI message linking to VDO/VDM was missing.  Lots of good code is out there; full reference review is at the bottom of the page.
 
@@ -33,159 +33,128 @@ The focus is on simple maintenance and updates of the core parser.
 * Commons-codec 1.12
 
 ## Using the parser to parse file
-`package elsu.parser;
+- Moved processing to connectors - File and Socket
+- Using Config vice command line arguments
+- Running parser "java -jar AISParser.jar"
+- Running local sender for socket testing "java -cp ./AISParser.jar elsu.parser.test.sender.SenderServer"
 
-import java.io.*;
+`
+package elsu.parser;
+
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
-import elsu.base.IEventListener;
-import elsu.common.*;
-import elsu.sentence.SentenceFactory;
+import elsu.base.IAISEventListener;
+import elsu.parser.connector.ConnectorBase;
+import elsu.parser.connector.StreamFileConnector;
+import elsu.parser.connector.StreamSocketConnector;
 import elsu.sentence.SentenceBase;
 import elsu.support.*;
 
-public class AISParser implements IEventListener {
-	ArrayList<String> result = new ArrayList<String>();
+public class AISParser implements IAISEventListener {
+	public AISParser(ConfigLoader config) throws Exception {
+		initialize(config);
 
-	public AISParser() {
-		getSentenceFactory().addEventListener(this);
+		for (ConnectorBase connector : this.connectors) {
+			connector.addListener(this);
+		}
+		
+		for (ConnectorBase connector : this.connectors) {
+			connector.getWorkerPool().awaitTermination(Long.MAX_VALUE, TimeUnit.NANOSECONDS);
+		}
 	}
 	
-	private void parseMessageFile(ConfigLoader config, InputStream stream, String fileOut) {
-
-		BufferedReader reader = null;
+	private void initialize(ConfigLoader config) throws Exception {
 		try {
-
-			// InputStream (is) must be set and initialized before
-			reader = new BufferedReader(new InputStreamReader(stream));
-
-			String line;
-			while ((line = reader.readLine()) != null) {
-				if (line.isEmpty()) {
-					continue;
-				}
-
-				getSentenceFactory().parseSentence(line);
+			String debugLevel = config.getProperty("application.services.key.processing.debug").toString();
+			if (debugLevel.equals("debug")) {
+				SentenceBase.logLevel = 6;
+			} else if (debugLevel.equals("all")) {
+				SentenceBase.logLevel = 6;
+			} else if (debugLevel.equals("debug")) {
+				SentenceBase.logLevel = 5;
+			} else if (debugLevel.equals("info")) {
+				SentenceBase.logLevel = 4;
+			} else if (debugLevel.equals("warn")) {
+				SentenceBase.logLevel = 3;
+			} else if (debugLevel.equals("error")) {
+				SentenceBase.logLevel = 2;
+			} else if (debugLevel.equals("fatal")) {
+				SentenceBase.logLevel = 1;
+			} else if (debugLevel.equals("off")) {
+				SentenceBase.logLevel = 0;
 			}
-		} catch (Exception ex) {
-			// Do something
-			System.out.println(ex.getMessage());
-		} finally {
-			try {
-				if (reader != null) {
-					reader.close();
-				}
-			} catch (Exception ex) {
-				// Do something
-			}
-
-			// save the output to file
-			try {
-				FileUtils.writeFile(fileOut, result, true);
-				System.out.println("Total Records: " + result.size());
-			} catch (Exception ex) {
-				System.out.println(ex.getMessage());
-			}
-		}
-	}
-
-	@Override
-	public void onError(Exception ex, Object o, String message) {
-		try {
-			if (SentenceBase.logLevel >= 1) {
-				System.out.println("error, " + ex.getMessage() + ", " + o + ", " + message);
-			}
-			result.add(ex.getMessage() + ", " + o + ", " + message);
 		} catch (Exception exi) {
-			System.out.println("message error notification exception; " + message);
+			System.out.println(getClass().getName() + ", initialize(), null, config item application.services.key.processing.debug not defined, debugLeve set to all");
+		}
+		
+		String connectionList = config.getProperty("application.services.activeList").toString();
+		String[] connections = connectionList.split(",");
+		for (String connection : connections) {
+			if (config.getProperty("application.services.service." + connection + ".attributes.key.type").toString().equals("file")) {
+				connector = new StreamFileConnector(config, connection, "", 0);
+			} else {
+				connector = new StreamSocketConnector(config, connection, "", 0, "", "");
+			}
+			
+			connector.start();
+			connectors.add(connector);
 		}
 	}
 
 	@Override
-	public void onComplete(Object o) {
+	public void onAISError(Exception ex, Object o, String message) {
 		try {
 			if (SentenceBase.logLevel >= 2) {
-				System.out.println("complete, " + o);
+				System.out.println(getClass().toString() + ", " + "onAISError(), " + ex.getMessage() + ", " + o + ", " + message);
 			}
-			result.add(o.toString());
 		} catch (Exception exi) {
-			System.out.println("message complete notification exception; ");
+			System.out.println(getClass().toString() + ", " + "onAISError(), " + "message error notification exception, " + exi.getMessage());
 		}
 	}
 
 	@Override
-	public void onUpdate(Object o) {
+	public void onAISComplete(Object o) {
 		try {
-			if (SentenceBase.logLevel >= 2) {
-				System.out.println("update, " + o);
+			if (SentenceBase.logLevel >= 4) {
+				System.out.println(getClass().toString() + ", " + "onAISComplete(), " + "complete, " + o);
 			}
-			result.add(o.toString());
 		} catch (Exception exi) {
-			System.out.println("message update notification exception; ");
+			System.out.println(getClass().toString() + ", " + "onAISComplete(), " + "message complete notification exception, " + exi.getMessage());
 		}
 	}
 
-	public SentenceFactory getSentenceFactory() {
-		return sentenceFactory;
+	@Override
+	public void onAISUpdate(Object o) {
+		try {
+			if (SentenceBase.logLevel >= 4) {
+				System.out.println(getClass().toString() + ", " + "onAISComplete(), " + "update, " + o);
+			}
+		} catch (Exception exi) {
+			System.out.println(getClass().toString() + ", " + "onAISError(), " + "message error notification exception, " + exi.getMessage());
+		}
 	}
-	
-	private SentenceFactory sentenceFactory = new SentenceFactory();
 
 	public static void main(String[] args) throws Exception {
 		ConfigLoader config = null;
 		try {
 			config = new ConfigLoader("config/app.config", null);
 		} catch (Exception ex) {
-			throw new Exception("config resource not found: config/app.config");
+			throw new Exception("elsu.parser, " + "main(), " + "config resource not found: config/app.config");
 		}
 
-		AISParser aisparser = new AISParser();
-		String path, fileIn, fileOut;
-
-		if (args.length < 3) {
-			throw new Exception("invalid arguments: java -jar AISParser.jar path file-in file-out [debug]");
-		} else {
-			path = args[0];
-			fileIn = args[1];
-			fileOut = args[2];
-			
-			if (args.length > 3) {
-				if (args[3].toLowerCase().equals("all")) {
-					SentenceBase.logLevel = 0;
-				}
-				if (args[3].toLowerCase().equals("debug")) {
-					SentenceBase.logLevel = 1;
-				}
-				if (args[3].toLowerCase().equals("info")) {
-					SentenceBase.logLevel = 2;
-				}
-				if (args[3].toLowerCase().equals("warn")) {
-					SentenceBase.logLevel = 3;
-				}
-				if (args[3].toLowerCase().equals("error")) {
-					SentenceBase.logLevel = 4;
-				}
-				if (args[3].toLowerCase().equals("fatal")) {
-					SentenceBase.logLevel = 5;
-				}
-				if (args[3].toLowerCase().equals("off")) {
-					SentenceBase.logLevel = 6;
-				}
-				if (args[3].toLowerCase().equals("trace")) {
-					SentenceBase.logLevel = 7;
-				}
-			}
-		}
+		System.out.println("elsu.parser, " + "main(), start, " + (new Date()));
 
 		try {
-			File initialFile = new File(path + "/" + fileIn);
-			InputStream targetStream = new FileInputStream(initialFile);
-			
-			aisparser.parseMessageFile(config, targetStream, path + "/" + fileOut);
+			AISParser parser = new AISParser(config);
+			System.out.println("elsu.parser, " + "main(), complete, " + (new Date()));
 		} catch (Exception ex) {
-			System.out.println(ex.getMessage());
+			System.out.println("elsu.parser, " + "main(), unknown, " + ex.getMessage());
 		}
 	}
+
+	ConnectorBase connector = null;
+	private ArrayList<ConnectorBase> connectors = new ArrayList<>();
 }
 `
 
