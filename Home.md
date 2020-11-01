@@ -1,5 +1,5 @@
 # AISParser
-### AIS Message Parser (updated for develop release)
+### AIS Message Parser (updated for development release)
 
 Why another parser? Reviewed a lot of outstanding parsers and learned a lot; only hang-up was either with conversion or parsing or older/incomplete message implementation.  Not all of them had all message implemented, tag-block parsing, with NMEA 0183 TSA/VSI message linking to VDO/VDM was missing.  Lots of good code is out there; full reference review is at the bottom of the page.
 
