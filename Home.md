@@ -77,6 +77,8 @@ The focus is on simple maintenance and updates of the core parser.
 				<key name="log.rollover.periodicity">MINUTE</key>
 				<key name="site.name">NAIS</key>
 				<key name="site.id">1004</key>
+				<!--  raw, matched, none (note logging will affect performance) -->
+				<key name="log.type">raw</key>
 			</attributes>
 		</service>
 	</services>
