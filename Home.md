@@ -1,5 +1,5 @@
 # AISParser
-### AIS Message Parser (updated for development release)
+### AIS Message Parser (1.0.3)
 
 Why another parser? Reviewed a lot of outstanding parsers and learned a lot; only hang-up was either with conversion or parsing or older/incomplete message implementation.  Not all of them had all message implemented, tag-block parsing, with NMEA 0183 TSA/VSI message linking to VDO/VDM was missing.  Lots of good code is out there; full reference review is at the bottom of the page.
 
@@ -226,3 +226,5 @@ public class AISParser implements IAISEventListener {
 * [NMEA Revealed](https://gpsd.gitlab.io/gpsd/NMEA.html)
 * [Encoding AIS Binary Messages in XML Format](http://ccom.unh.edu/sites/default/files/publications/Schwehr_07_IHR_Encoding_AIS_Binary_Messages_in_XML.pdf)
 * [R-REC-M.1371-5/201402](https://www.itu.int/dms_pubrec/itu-r/rec/m/R-REC-M.1371-5-201402-I!!PDF-E.pdf)
+
+## Release notes
